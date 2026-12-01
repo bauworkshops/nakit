@@ -1,0 +1,171 @@
+// Фиксированные поля (≤40px), без vw-раздувания — как в макете
+.section {
+  --infoblock-px: 20px;
+  --infoblock-py: 20px;
+  --infoblock-gap: 24px;
+
+  flex: 0 0 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--infoblock-gap);
+  width: 100%;
+  padding:
+    max(var(--infoblock-py), env(safe-area-inset-top, 0px))
+    max(var(--infoblock-px), env(safe-area-inset-right, 0px))
+    max(var(--infoblock-py), env(safe-area-inset-bottom, 0px))
+    max(var(--infoblock-px), env(safe-area-inset-left, 0px));
+  background: var(--color-white);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.galleryColumn {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+.contentColumn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.contentInner {
+  max-width: min(400px, 100%);
+  width: 100%;
+}
+
+.alias {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+  margin-bottom: clamp(16px, 2.5vh, 24px);
+  line-height: 1.5;
+}
+
+.title {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: clamp(26px, 2.1vw + 14px, 38px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-text-dark);
+  margin-bottom: clamp(14px, 2vh, 22px);
+}
+
+.description {
+  font-size: clamp(14px, 1.1vw + 12px, 15px);
+  line-height: 1.65;
+  color: var(--color-text);
+  margin-bottom: clamp(22px, 3vh, 32px);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.linkIcon {
+  font-size: 16px;
+  text-decoration: none;
+}
+
+@media (min-width: 1200px) {
+  .section {
+    --infoblock-px: 28px;
+    --infoblock-py: 24px;
+    --infoblock-gap: 32px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .section {
+    --infoblock-px: 32px;
+    --infoblock-py: 28px;
+    --infoblock-gap: 40px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .contentInner {
+    max-width: min(360px, 100%);
+  }
+}
+
+// Мобильный стек как в макете
+@media (max-width: 900px) {
+  .section {
+    --infoblock-px: 16px;
+    --infoblock-py: 14px;
+
+    flex: 0 0 auto;
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    row-gap: 0;
+    min-height: auto;
+    padding:
+      max(12px, env(safe-area-inset-top, 0px))
+      max(var(--infoblock-px), env(safe-area-inset-right, 0px))
+      max(24px, env(safe-area-inset-bottom, 0px))
+      max(var(--infoblock-px), env(safe-area-inset-left, 0px));
+  }
+
+  .galleryColumn {
+    min-height: auto;
+    height: auto;
+    order: 1;
+  }
+
+  .contentColumn {
+    order: 2;
+    padding: 20px 0 0;
+    align-items: flex-start;
+    overflow: visible;
+  }
+
+  .contentInner {
+    max-width: none;
+  }
+
+  .alias {
+    margin-bottom: 14px;
+  }
+
+  .title {
+    font-size: clamp(24px, 6.5vw, 28px);
+    margin-bottom: 12px;
+  }
+
+  .description {
+    margin-bottom: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .section {
+    --infoblock-px: 14px;
+  }
+}
