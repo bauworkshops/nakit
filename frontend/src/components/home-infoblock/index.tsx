@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getLocalizedField } from '@/lib/i18nUtils';
-import { HomeInfoblock } from '@/lib/homeInfoblocks';
+import type { HomeInfoblock as HomeInfoblockData } from '@/lib/homeInfoblocks';
 import { InfoblockGallery } from '@/components/infoblock-gallery';
 import styles from './index.module.scss';
 
 interface HomeInfoblockProps {
-  block: HomeInfoblock;
+  block: HomeInfoblockData;
 }
 
 export function HomeInfoblock({ block }: HomeInfoblockProps) {
