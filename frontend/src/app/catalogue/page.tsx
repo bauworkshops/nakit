@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { pb, Product } from '@/lib/pocketbase';
 import { ProductListCard } from '@/components/ProductListCard';
@@ -28,30 +28,16 @@ export default function CataloguePage() {
   const { language } = useLanguage();
   
   const [products, setProducts] = useState<Product[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [allCollections, setAllCollections] = useState<FilterOption[]>([]);
   const [allTypes, setAllTypes] = useState<FilterOption[]>([]);
   const [allColors, setAllColors] = useState<FilterOption[]>([]);
-  const [availableOptions, setAvailableOptions] = useState<{
-    collectionIds: Set<string>;
-    typeIds: Set<string>;
-    colorIds: Set<string>;
-  }>({
-    collectionIds: new Set(),
-    typeIds: new Set(),
-    colorIds: new Set(),
-  });
   const [loading, setLoading] = useState(true);
 
-  const [filters, setFilters] = useState<FilterState>(getDefaultFilters());
-
-  // Initialize filters from URL on mount
-  useEffect(() => {
-    // Only parse URL once collections/types/colors are loaded
-    if (allCollections.length && allTypes.length && allColors.length) {
-      const urlFilters = searchParamsToFilters(searchParams, allCollections, allTypes, allColors);
-      setFilters(urlFilters);
+  const filters = useMemo((): FilterState => {
+    if (!allCollections.length || !allTypes.length || !allColors.length) {
+      return getDefaultFilters();
     }
+    return searchParamsToFilters(searchParams, allCollections, allTypes, allColors);
   }, [searchParams, allCollections, allTypes, allColors]);
 
   // Fetch data on mount
@@ -105,26 +91,18 @@ export default function CataloguePage() {
     };
   }, []);
 
-  // Apply filters and sort, calculate available options
-  useEffect(() => {
+  const { filteredProducts, availableOptions } = useMemo(() => {
     let result = [...products];
 
-    // Filter by collection
     if (filters.collectionId) {
       result = result.filter(p => p.collection_id === filters.collectionId);
     }
-
-    // Filter by type
     if (filters.typeId) {
       result = result.filter(p => p.type_id === filters.typeId);
     }
-
-    // Filter by color
     if (filters.colorId) {
       result = result.filter(p => p.color_id === filters.colorId);
     }
-
-    // Filter by price range
     if (filters.minPrice) {
       const minPrice = parseFloat(filters.minPrice);
       result = result.filter(p => p.price >= minPrice);
@@ -133,18 +111,12 @@ export default function CataloguePage() {
       const maxPrice = parseFloat(filters.maxPrice);
       result = result.filter(p => p.price <= maxPrice);
     }
-
-    // Filter by transformorable
     if (filters.isTransformorable === 'true') {
       result = result.filter(p => p.is_transformorable === true);
     } else if (filters.isTransformorable === 'false') {
       result = result.filter(p => !p.is_transformorable);
     }
 
-    // Calculate available options based on current filters
-    // For each filter dimension, calculate what's available from products that match OTHER filters
-    
-    // Available collections (based on type, color, price, transformorable)
     let productsForCollections = [...products];
     if (filters.typeId) productsForCollections = productsForCollections.filter(p => p.type_id === filters.typeId);
     if (filters.colorId) productsForCollections = productsForCollections.filter(p => p.color_id === filters.colorId);
@@ -153,7 +125,6 @@ export default function CataloguePage() {
     if (filters.isTransformorable === 'true') productsForCollections = productsForCollections.filter(p => p.is_transformorable === true);
     else if (filters.isTransformorable === 'false') productsForCollections = productsForCollections.filter(p => !p.is_transformorable);
 
-    // Available types (based on collection, color, price, transformorable)
     let productsForTypes = [...products];
     if (filters.collectionId) productsForTypes = productsForTypes.filter(p => p.collection_id === filters.collectionId);
     if (filters.colorId) productsForTypes = productsForTypes.filter(p => p.color_id === filters.colorId);
@@ -162,7 +133,6 @@ export default function CataloguePage() {
     if (filters.isTransformorable === 'true') productsForTypes = productsForTypes.filter(p => p.is_transformorable === true);
     else if (filters.isTransformorable === 'false') productsForTypes = productsForTypes.filter(p => !p.is_transformorable);
 
-    // Available colors (based on collection, type, price, transformorable)
     let productsForColors = [...products];
     if (filters.collectionId) productsForColors = productsForColors.filter(p => p.collection_id === filters.collectionId);
     if (filters.typeId) productsForColors = productsForColors.filter(p => p.type_id === filters.typeId);
@@ -171,13 +141,12 @@ export default function CataloguePage() {
     if (filters.isTransformorable === 'true') productsForColors = productsForColors.filter(p => p.is_transformorable === true);
     else if (filters.isTransformorable === 'false') productsForColors = productsForColors.filter(p => !p.is_transformorable);
 
-    setAvailableOptions({
+    const options = {
       collectionIds: new Set(productsForCollections.map(p => p.collection_id).filter((id): id is string => !!id)),
       typeIds: new Set(productsForTypes.map(p => p.type_id).filter((id): id is string => !!id)),
       colorIds: new Set(productsForColors.map(p => p.color_id).filter((id): id is string => !!id)),
-    });
+    };
 
-    // Sort
     switch (filters.sortBy) {
       case 'newest':
         result.sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime());
@@ -199,14 +168,11 @@ export default function CataloguePage() {
         break;
     }
 
-    setFilteredProducts(result);
+    return { filteredProducts: result, availableOptions: options };
   }, [products, filters]);
 
   // Handle filter changes and update URL
   const handleFilterChange = (newFilters: FilterState) => {
-    setFilters(newFilters);
-    
-    // Update URL with new filters using human-readable names
     const queryString = filtersToSearchParams(newFilters, allCollections, allTypes, allColors);
     const newUrl = queryString ? `/catalogue?${queryString}` : '/catalogue';
     router.push(newUrl, { scroll: false });
