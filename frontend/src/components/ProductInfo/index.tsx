@@ -5,14 +5,18 @@ const LOCALE = 'en-US';
 
 interface ProductInfoProps {
   title: string;
+  productType?: string;
   price: number;
   description?: string;
 }
 
-export function ProductInfo({ title, price, description }: ProductInfoProps) {
+export function ProductInfo({ title, productType, price, description }: ProductInfoProps) {
   return (
     <div className={styles.info}>
-      <h1 className={styles.title}>{title}</h1>
+      <div className={styles.titleBlock}>
+        <h1 className={styles.title}>{title}</h1>
+        {productType && <p className={styles.productType}>{productType}</p>}
+      </div>
       <p className={styles.price}>{price.toLocaleString(LOCALE)} {CURRENCY_SYMBOL}</p>
       {description && (
         <div>

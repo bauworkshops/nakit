@@ -35,10 +35,8 @@ export function ProductCard({ product }: ProductCardProps) {
           sizes="(max-width: 768px) 50vw, 33vw"
         />
         <div className={styles.overlay}>
-          <h3 className={styles.title}>
-            {typeName && <span className={styles.typeName}>{typeName}</span>}
-            {title}
-          </h3>
+          <h3 className={styles.title}>{title}</h3>
+          {typeName && <p className={styles.typeName}>{typeName}</p>}
         </div>
       </div>
     </Link>

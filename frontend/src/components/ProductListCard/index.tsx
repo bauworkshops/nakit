@@ -43,10 +43,12 @@ export function ProductListCard({ product }: ProductListCardProps) {
       </div>
       
       <div className={styles.content}>
-        <h3 className={styles.title}>
-          {type && <span className={styles.typeName}>{getLocalizedField(type, 'name', language)}</span>}
-          {title}
-        </h3>
+        <div className={styles.titleBlock}>
+          <h3 className={styles.title}>{title}</h3>
+          {type && (
+            <p className={styles.typeName}>{getLocalizedField(type, 'name', language)}</p>
+          )}
+        </div>
         
         <div className={styles.details}>
           {collection && (

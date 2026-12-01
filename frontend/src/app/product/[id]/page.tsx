@@ -94,7 +94,6 @@ export default function ProductPage() {
   const type = product.expand?.type_id;
   const typeName = type ? getLocalizedField(type, 'name', language) : '';
   const productTitle = getLocalizedField(product, 'title', language);
-  const fullTitle = typeName ? `${typeName} ${productTitle}` : productTitle;
   const productDescription = getLocalizedField(product, 'description', language);
 
   return (
@@ -115,7 +114,8 @@ export default function ProductPage() {
 
           <div className={styles.detailsWrapper}>
             <ProductInfo
-              title={fullTitle}
+              title={productTitle}
+              productType={typeName || undefined}
               price={product.price}
               description={productDescription}
             />
