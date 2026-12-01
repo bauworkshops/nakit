@@ -22,20 +22,27 @@
 
 .closeButton {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 40px;
-  height: 40px;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--color-text);
+  color: var(--color-text-light);
   cursor: pointer;
+  transition: color 0.2s ease;
 
   &:hover {
     color: var(--color-text-dark);
+  }
+
+  &:focus-visible {
+    outline: none;
+    color: var(--color-text-dark);
+    box-shadow: 0 0 0 2px rgba(193, 165, 73, 0.2);
   }
 }
 
@@ -87,8 +94,7 @@
 }
 
 .input,
-.textarea,
-.select {
+.textarea {
   width: 100%;
   padding: 10px 12px;
   font-size: 15px;
@@ -103,34 +109,52 @@
   }
 }
 
+.selectWrap {
+  position: relative;
+  width: 100%;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--color-text);
+    border-bottom: 2px solid var(--color-text);
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
+  }
+}
+
+.select {
+  width: 100%;
+  padding: 11px 40px 11px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(193, 165, 73, 0.15);
+  }
+}
+
 .textarea {
   min-height: 96px;
   resize: vertical;
-}
-
-.methods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.methodOption {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  cursor: pointer;
-  padding: 6px 10px;
-  border: 1px solid var(--color-border);
-
-  &:has(input:checked) {
-    border-color: var(--color-accent);
-    background: var(--color-bg-light);
-  }
-
-  input {
-    accent-color: var(--color-primary);
-  }
 }
 
 .honeypot {
@@ -152,24 +176,10 @@
 }
 
 .submit {
-  width: 100%;
-  padding: 14px;
+  composes: actionBlock from '../../styles/inquiry-actions.module.scss';
+
   margin-top: 4px;
-  border: none;
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  &:hover:not(:disabled) {
-    background: var(--color-accent);
-  }
+  padding: 12px 18px;
 }
 
 .success {

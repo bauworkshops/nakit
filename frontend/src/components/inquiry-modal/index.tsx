@@ -203,26 +203,28 @@ export function InquiryModal() {
               />
             </div>
 
-            <fieldset className={styles.field}>
-              <legend className={styles.label}>{t(translations.inquiry.contactMethod, language)}</legend>
-              <div className={styles.methods}>
-                {CONTACT_METHODS.map((method) => (
-                  <label key={method} className={styles.methodOption}>
-                    <input
-                      type="radio"
-                      name="contactMethod"
-                      value={method}
-                      checked={contactMethod === method}
-                      onChange={() => {
-                        setContactMethod(method);
-                        setFieldError('');
-                      }}
-                    />
-                    {methodLabel(method, language)}
-                  </label>
-                ))}
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="inquiry-contact-method">
+                {t(translations.inquiry.contactMethod, language)}
+              </label>
+              <div className={styles.selectWrap}>
+                <select
+                  id="inquiry-contact-method"
+                  className={styles.select}
+                  value={contactMethod}
+                  onChange={(ev) => {
+                    setContactMethod(ev.target.value as ContactMethod);
+                    setFieldError('');
+                  }}
+                >
+                  {CONTACT_METHODS.map((method) => (
+                    <option key={method} value={method}>
+                      {methodLabel(method, language)}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </fieldset>
+            </div>
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="inquiry-contact">
