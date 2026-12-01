@@ -1,0 +1,31 @@
+.fab {
+  composes: actionCompact from '../../styles/inquiry-actions.module.scss';
+
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  right: max(24px, env(safe-area-inset-right, 0px));
+  z-index: 90;
+  padding: 10px 16px;
+}
+
+.icon {
+  composes: icon from '../../styles/inquiry-actions.module.scss';
+  width: 17px;
+  height: 17px;
+}
+
+.label {
+  composes: label from '../../styles/inquiry-actions.module.scss';
+}
+
+@media (max-width: 480px) {
+  .label {
+    display: none;
+  }
+
+  .fab {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+}

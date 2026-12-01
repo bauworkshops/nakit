@@ -385,6 +385,173 @@ export const translations = {
     },
   },
 
+  // Inquiry form
+  inquiry: {
+    fabLabel: {
+      eng: 'Inquiry',
+      rus: 'Заявка',
+      srb: 'Upit',
+    },
+    title: {
+      eng: 'Send an inquiry',
+      rus: 'Отправить заявку',
+      srb: 'Pošaljite upit',
+    },
+    aboutThisProduct: {
+      eng: 'Inquiry about this product',
+      rus: 'Заявка по этому изделию',
+      srb: 'Upit o ovom proizvodu',
+    },
+    fromPage: {
+      eng: 'From page',
+      rus: 'Страница',
+      srb: 'Stranica',
+    },
+    name: {
+      eng: 'Name',
+      rus: 'Имя',
+      srb: 'Ime',
+    },
+    nameOptional: {
+      eng: '(optional)',
+      rus: '(необязательно)',
+      srb: '(opciono)',
+    },
+    contactMethod: {
+      eng: 'Preferred contact method',
+      rus: 'Удобный способ связи',
+      srb: 'Željeni način kontakta',
+    },
+    contactDetail: {
+      eng: 'How to reach you',
+      rus: 'Контактные данные',
+      srb: 'Kontakt podaci',
+    },
+    message: {
+      eng: 'Message',
+      rus: 'Сообщение',
+      srb: 'Poruka',
+    },
+    submit: {
+      eng: 'Send inquiry',
+      rus: 'Отправить',
+      srb: 'Pošalji',
+    },
+    submitting: {
+      eng: 'Sending…',
+      rus: 'Отправка…',
+      srb: 'Slanje…',
+    },
+    success: {
+      eng: 'Thank you! We will contact you soon.',
+      rus: 'Спасибо! Мы свяжемся с вами в ближайшее время.',
+      srb: 'Hvala! Javićemo vam se uskoro.',
+    },
+    close: {
+      eng: 'Close',
+      rus: 'Закрыть',
+      srb: 'Zatvori',
+    },
+    methods: {
+      email: {
+        eng: 'Email',
+        rus: 'Email',
+        srb: 'Email',
+      },
+      phone: {
+        eng: 'Phone',
+        rus: 'Телефон',
+        srb: 'Telefon',
+      },
+      instagram: {
+        eng: 'Instagram',
+        rus: 'Instagram',
+        srb: 'Instagram',
+      },
+      whatsapp: {
+        eng: 'WhatsApp',
+        rus: 'WhatsApp',
+        srb: 'WhatsApp',
+      },
+      telegram: {
+        eng: 'Telegram',
+        rus: 'Telegram',
+        srb: 'Telegram',
+      },
+    },
+    placeholders: {
+      email: {
+        eng: 'you@example.com',
+        rus: 'you@example.com',
+        srb: 'you@example.com',
+      },
+      phone: {
+        eng: '+381 62 123 4567',
+        rus: '+381 62 123 4567',
+        srb: '+381 62 123 4567',
+      },
+      instagram: {
+        eng: '@username',
+        rus: '@username',
+        srb: '@username',
+      },
+      whatsapp: {
+        eng: '+381 62 123 4567',
+        rus: '+381 62 123 4567',
+        srb: '+381 62 123 4567',
+      },
+      telegram: {
+        eng: '@username or phone',
+        rus: '@username или телефон',
+        srb: '@username ili telefon',
+      },
+    },
+    pages: {
+      home: {
+        eng: 'Home',
+        rus: 'Главная',
+        srb: 'Početna',
+      },
+      product: {
+        eng: 'Product',
+        rus: 'Изделие',
+        srb: 'Proizvod',
+      },
+      shop: {
+        eng: 'Shop',
+        rus: 'Магазин',
+        srb: 'Prodavnica',
+      },
+    },
+    errors: {
+      email: {
+        eng: 'Enter a valid email address',
+        rus: 'Введите корректный email',
+        srb: 'Unesite ispravan email',
+      },
+      phone: {
+        eng: 'Enter a valid phone number (at least 8 digits)',
+        rus: 'Введите корректный номер (не менее 8 цифр)',
+        srb: 'Unesite ispravan broj (najmanje 8 cifara)',
+      },
+      contactRequired: {
+        eng: 'Please fill in your contact details',
+        rus: 'Укажите контактные данные',
+        srb: 'Unesite kontakt podatke',
+      },
+      submitFailed: {
+        eng: 'Could not send your inquiry. Please try again later.',
+        rus: 'Не удалось отправить заявку. Попробуйте позже.',
+        srb: 'Slanje nije uspelo. Pokušajte ponovo kasnije.',
+      },
+      notConfigured: {
+        eng: 'Inquiry email is not configured on the server. Please use phone or email on the Contacts page.',
+        rus: 'Отправка заявок не настроена на сервере. Свяжитесь с нами через страницу «Контакты».',
+        srb: 'Slanje upita nije podešeno na serveru. Kontaktirajte nas preko stranice Kontakti.',
+      },
+    },
+  },
+
   // Language switcher
   language: {
     eng: 'ENG',

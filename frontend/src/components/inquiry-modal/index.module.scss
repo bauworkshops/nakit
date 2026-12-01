@@ -1,0 +1,191 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  background: var(--color-white);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  padding: 28px 24px 24px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--color-text-light);
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--color-text-dark);
+  }
+
+  &:focus-visible {
+    outline: none;
+    color: var(--color-text-dark);
+    box-shadow: 0 0 0 2px rgba(193, 165, 73, 0.2);
+  }
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  margin-bottom: 16px;
+  padding-right: 32px;
+}
+
+.context {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-light);
+  margin-bottom: 20px;
+  padding: 12px;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+}
+
+.contextProduct {
+  margin-top: 8px;
+  color: var(--color-text-dark);
+  font-weight: 500;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--color-text-light);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text-dark);
+
+  &:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 0;
+    border-color: var(--color-accent);
+  }
+}
+
+.selectWrap {
+  position: relative;
+  width: 100%;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--color-text);
+    border-bottom: 2px solid var(--color-text);
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
+  }
+}
+
+.select {
+  width: 100%;
+  padding: 11px 40px 11px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(193, 165, 73, 0.15);
+  }
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.fieldError {
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.formError {
+  font-size: 13px;
+  color: var(--color-error);
+}
+
+.submit {
+  composes: actionBlock from '../../styles/inquiry-actions.module.scss';
+
+  margin-top: 4px;
+  padding: 12px 18px;
+}
+
+.success {
+  text-align: center;
+  padding: 24px 0;
+  color: var(--color-text-dark);
+  font-size: 15px;
+  line-height: 1.6;
+}
