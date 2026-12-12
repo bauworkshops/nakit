@@ -2,6 +2,14 @@
  * Статические инфоблоки главной (формат близок к будущей коллекции PocketBase).
  */
 
+import { getImageUrl } from '@/lib/pocketbase';
+
+/** Типы файлов поля images в PB */
+export type HomeInfoblockImageMimeType =
+  | 'image/jpeg'
+  | 'image/png'
+  | 'image/svg+xml';
+
 /** Вариант изображения для srcset (имена файлов как в PB thumbs / отдельные файлы). */
 export interface HomeInfoblockImageVariant {
   filename: string;
@@ -10,16 +18,17 @@ export interface HomeInfoblockImageVariant {
   staticSrc?: string;
 }
 
-/** Элемент поля images — имя файла как в PB; staticSrc — до подключения API. */
+/** Элемент поля images — имя файла как в PB */
 export interface HomeInfoblockImage {
   filename: string;
-  /** Базовое соотношение сторон (эталонный файл w682); рендер заполняет колонку, srcset даёт пиксели */
+  mimeType: HomeInfoblockImageMimeType;
+  /** Соотношение сторон / viewBox (для растра — эталонный кадр; для SVG — viewBox) */
   width: number;
   height: number;
-  /** Варианты по ширине, по возрастанию; для будущего PB — массив thumbs или метаданные */
+  /** Только для растра: варианты по ширине */
   variants?: HomeInfoblockImageVariant[];
-  /** Публичный путь для статики; после миграции — getImageUrl(collection, recordId, filename) */
-  staticSrc?: string;
+  /** Растровый fallback внутри <object>, если SVG ссылается на внешние файлы (как из PB) */
+  fallbackFilename?: string;
   alt: string;
   alt_rus?: string;
   alt_srb?: string;
@@ -46,14 +55,46 @@ export interface HomeInfoblock {
   updated?: string;
 }
 
+/** Имя коллекции в PB (когда появится в pb_schema.json) */
 export const HOME_INFOBLOCK_COLLECTION = 'home_infoblocks';
 
+/**
+ * Локальное зеркало /api/files/{collection}/{recordId}/{filename}
+ * (файлы лежат в public/home_infoblocks/…)
+ */
+export const HOME_INFOBLOCK_STATIC_FILES_BASE = '/home_infoblocks';
+
+/** Пока данные захардкожены; позже — true и fetch из PB */
+export const HOME_INFOBLOCKS_USE_POCKETBASE = false;
+
 /** Инкремент при смене файлов в /public, чтобы сбросить кэш браузера */
-export const HOME_INFOBLOCK_ASSET_VERSION = 4;
+export const HOME_INFOBLOCK_ASSET_VERSION = 6;
 
 function withStaticAssetVersion(src: string): string {
   const separator = src.includes('?') ? '&' : '?';
   return `${src}${separator}v=${HOME_INFOBLOCK_ASSET_VERSION}`;
+}
+
+export function isHomeInfoblockSvgImage(image: HomeInfoblockImage): boolean {
+  return image.mimeType === 'image/svg+xml';
+}
+
+/**
+ * URL файла инфоблока как после загрузки в PB admin.
+ * Статика: public/home_infoblocks/{recordId}/{filename}
+ */
+export function getHomeInfoblockFileUrl(
+  blockId: string,
+  filename: string,
+  options?: { fromPocketBase?: boolean }
+): string {
+  const fromPb = options?.fromPocketBase ?? HOME_INFOBLOCKS_USE_POCKETBASE;
+  if (fromPb) {
+    return getImageUrl(HOME_INFOBLOCK_COLLECTION, blockId, filename);
+  }
+  return withStaticAssetVersion(
+    `${HOME_INFOBLOCK_STATIC_FILES_BASE}/${blockId}/${filename}`
+  );
 }
 
 export function getHomeInfoblockVariantSrc(
@@ -64,13 +105,17 @@ export function getHomeInfoblockVariantSrc(
   if (variant.staticSrc) {
     return withStaticAssetVersion(variant.staticSrc);
   }
-  return `/api/files/${HOME_INFOBLOCK_COLLECTION}/${blockId}/${variant.filename}`;
+  return getHomeInfoblockFileUrl(blockId, variant.filename);
 }
 
 export function getHomeInfoblockImageSrc(
   blockId: string,
   image: HomeInfoblockImage
 ): string {
+  if (isHomeInfoblockSvgImage(image)) {
+    return getHomeInfoblockFileUrl(blockId, image.filename);
+  }
+
   const variants = getHomeInfoblockImageVariants(image);
   const defaultVariant =
     variants.find((v) => v.width === image.width) ??
@@ -90,12 +135,11 @@ export function getHomeInfoblockImageVariants(
       filename: image.filename,
       width: image.width,
       height: image.height,
-      staticSrc: image.staticSrc,
     },
   ];
 }
 
-/** Строка srcset для нативного выбора варианта по DPR и ширине вьюпорта */
+/** Строка srcset для растра (не используется для SVG) */
 export function getHomeInfoblockImageSrcSet(
   blockId: string,
   image: HomeInfoblockImage
@@ -106,6 +150,39 @@ export function getHomeInfoblockImageSrcSet(
     )
     .join(', ');
 }
+
+/**
+ * Загрузка инфоблоков (имитация PB).
+ * Сейчас — статический массив; позже: getFullList + expand файлов.
+ */
+export async function fetchHomeInfoblocks(): Promise<HomeInfoblock[]> {
+  if (HOME_INFOBLOCKS_USE_POCKETBASE) {
+    // const records = await pb.collection(HOME_INFOBLOCK_COLLECTION).getFullList<HomeInfoblock>({ sort: 'order' });
+    // return records;
+  }
+  return HOME_INFOBLOCKS;
+}
+
+/** Прежний растровый hero с multi-resolution JPG (оставлен для возврата) */
+/*
+const HOME_HERO_IMAGE_RASTER_LEGACY: HomeInfoblockImage = {
+  filename: 'w682.jpg',
+  mimeType: 'image/jpeg',
+  width: 682,
+  height: 906,
+  variants: [
+    { filename: 'w400.jpg', width: 400, height: 531, staticSrc: '/home-infoblock-hero/w400.jpg' },
+    { filename: 'w682.jpg', width: 682, height: 906, staticSrc: '/home-infoblock-hero/w682.jpg' },
+    { filename: 'w1024.jpg', width: 1024, height: 1360, staticSrc: '/home-infoblock-hero/w1024.jpg' },
+    { filename: 'w1364.jpg', width: 1364, height: 1812, staticSrc: '/home-infoblock-hero/w1364.jpg' },
+    { filename: 'w1706.jpg', width: 1706, height: 2266, staticSrc: '/home-infoblock-hero/w1706.jpg' },
+    { filename: 'w2048.jpg', width: 2048, height: 2721, staticSrc: '/home-infoblock-hero/w2048.jpg' },
+  ],
+  alt: 'Jeweler at work',
+  alt_rus: 'Ювелир за работой',
+  alt_srb: 'Juvelir pri radu',
+};
+*/
 
 /** Сортированный список блоков главной страницы */
 export const HOME_INFOBLOCKS: HomeInfoblock[] = [
@@ -130,54 +207,18 @@ export const HOME_INFOBLOCKS: HomeInfoblock[] = [
     link_address: '/catalogue',
     images: [
       {
-        filename: 'w682.jpg',
+        filename: 'bau-jeweler-illustration.svg',
+        fallbackFilename: 'bau-jeweler-illustration.png',
+        mimeType: 'image/svg+xml' as const,
         width: 682,
-        height: 906,
-        staticSrc: '/home-infoblock-hero/w682.jpg',
-        variants: [
-          {
-            filename: 'w400.jpg',
-            width: 400,
-            height: 531,
-            staticSrc: '/home-infoblock-hero/w400.jpg',
-          },
-          {
-            filename: 'w682.jpg',
-            width: 682,
-            height: 906,
-            staticSrc: '/home-infoblock-hero/w682.jpg',
-          },
-          {
-            filename: 'w1024.jpg',
-            width: 1024,
-            height: 1360,
-            staticSrc: '/home-infoblock-hero/w1024.jpg',
-          },
-          {
-            filename: 'w1364.jpg',
-            width: 1364,
-            height: 1812,
-            staticSrc: '/home-infoblock-hero/w1364.jpg',
-          },
-          {
-            filename: 'w1706.jpg',
-            width: 1706,
-            height: 2266,
-            staticSrc: '/home-infoblock-hero/w1706.jpg',
-          },
-          {
-            filename: 'w2048.jpg',
-            width: 2048,
-            height: 2721,
-            staticSrc: '/home-infoblock-hero/w2048.jpg',
-          },
-        ],
+        height: 1024,
         alt: 'Jeweler at work',
         alt_rus: 'Ювелир за работой',
         alt_srb: 'Juvelir pri radu',
       },
+      // images: [HOME_HERO_IMAGE_RASTER_LEGACY],
     ],
     created: '2026-12-01 00:00:00.000Z',
-    updated: '2026-12-01 00:00:00.000Z',
+    updated: '2026-12-12 00:00:00.000Z',
   },
 ].sort((a, b) => a.order - b.order);

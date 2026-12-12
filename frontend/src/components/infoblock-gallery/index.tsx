@@ -4,15 +4,114 @@ import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getLocalizedField } from '@/lib/i18nUtils';
 import {
+  getHomeInfoblockFileUrl,
   getHomeInfoblockImageSrc,
   getHomeInfoblockImageSrcSet,
-  HomeInfoblockImage,
+  isHomeInfoblockSvgImage,
+  type HomeInfoblockImage,
 } from '@/lib/homeInfoblocks';
 import styles from './index.module.scss';
 
 interface InfoblockGalleryProps {
   blockId: string;
   images: HomeInfoblockImage[];
+}
+
+interface InfoblockGalleryImageProps {
+  blockId: string;
+  image: HomeInfoblockImage;
+  alt: string;
+  isPriority: boolean;
+}
+
+/** SVG с PB/статики: один URL, масштабирование через CSS (без srcset) */
+function InfoblockSvgImage({
+  blockId,
+  image,
+  alt,
+  isPriority,
+}: InfoblockGalleryImageProps) {
+  const src = getHomeInfoblockFileUrl(blockId, image.filename);
+  const fallbackSrc = image.fallbackFilename
+    ? getHomeInfoblockFileUrl(blockId, image.fallbackFilename)
+    : undefined;
+
+  return (
+    // object — SVG из PB может ссылаться на вложенные файлы; <img> их не отрисует
+    <object
+      type="image/svg+xml"
+      data={src}
+      className={styles.image}
+      role="img"
+      aria-label={alt}
+      tabIndex={-1}
+    >
+      {fallbackSrc && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={fallbackSrc}
+          alt={alt}
+          width={image.width}
+          height={image.height}
+          className={styles.image}
+          decoding="async"
+          fetchPriority={isPriority ? 'high' : 'auto'}
+        />
+      )}
+    </object>
+  );
+}
+
+/** Растр с подготовленными вариантами ширины (legacy) */
+/*
+function InfoblockRasterImage({
+  blockId,
+  image,
+  alt,
+  isPriority,
+}: InfoblockGalleryImageProps) {
+  const src = getHomeInfoblockImageSrc(blockId, image);
+  const srcSet = getHomeInfoblockImageSrcSet(blockId, image);
+
+  return (
+    <img
+      src={src}
+      srcSet={srcSet}
+      sizes="(max-width: 900px) calc(100vw - 32px), calc((100vw - 88px) / 2)"
+      alt={alt}
+      width={image.width}
+      height={image.height}
+      className={styles.image}
+      decoding="async"
+      fetchPriority={isPriority ? 'high' : 'auto'}
+    />
+  );
+}
+*/
+
+function InfoblockGalleryImage(props: InfoblockGalleryImageProps) {
+  if (isHomeInfoblockSvgImage(props.image)) {
+    return <InfoblockSvgImage {...props} />;
+  }
+
+  const { blockId, image, alt, isPriority } = props;
+  const src = getHomeInfoblockImageSrc(blockId, image);
+  const srcSet = getHomeInfoblockImageSrcSet(blockId, image);
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- свой srcset из подготовленных файлов
+    <img
+      src={src}
+      srcSet={srcSet}
+      sizes="(max-width: 900px) calc(100vw - 32px), calc((100vw - 88px) / 2)"
+      alt={alt}
+      width={image.width}
+      height={image.height}
+      className={styles.image}
+      decoding="async"
+      fetchPriority={isPriority ? 'high' : 'auto'}
+    />
+  );
 }
 
 export function InfoblockGallery({ blockId, images }: InfoblockGalleryProps) {
@@ -24,10 +123,7 @@ export function InfoblockGallery({ blockId, images }: InfoblockGalleryProps) {
   }
 
   const current = images[currentIndex];
-  const src = getHomeInfoblockImageSrc(blockId, current);
-  const srcSet = getHomeInfoblockImageSrcSet(blockId, current);
   const alt = getLocalizedField(current, 'alt', language);
-
   const showCarousel = images.length > 1;
 
   const goPrev = () => {
@@ -41,17 +137,11 @@ export function InfoblockGallery({ blockId, images }: InfoblockGalleryProps) {
   return (
     <div className={styles.gallery}>
       <div className={styles.imageFrame}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- свой srcset из подготовленных файлов */}
-        <img
-          src={src}
-          srcSet={srcSet}
-          sizes="(max-width: 900px) calc(100vw - 32px), calc((100vw - 88px) / 2)"
+        <InfoblockGalleryImage
+          blockId={blockId}
+          image={current}
           alt={alt}
-          width={current.width}
-          height={current.height}
-          className={styles.image}
-          decoding="async"
-          fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
+          isPriority={currentIndex === 0}
         />
         {showCarousel && (
           <>
