@@ -40,6 +40,17 @@ npm run dev
 echo "NEXT_PUBLIC_POCKETBASE_URL=http://127.0.0.1:8090" > frontend/.env.local
 ```
 
+### Inquiry form (email via Resend)
+
+Add to `frontend/.env.local` (and Vercel project env, server-side only except `NEXT_PUBLIC_*`):
+
+- `RESEND_API_KEY` — from [Resend](https://resend.com)
+- `INQUIRY_FROM_EMAIL` — verified sender in Resend (e.g. `onboarding@resend.dev` for tests)
+- `INQUIRY_TO_EMAIL` — defaults to `u.baukina@gmail.com`
+- `NEXT_PUBLIC_SITE_URL` — e.g. `http://localhost:3000` (used in inquiry emails)
+
+See `frontend/.env.example`.
+
 ## ✨ Возможности
 
 - ✅ **Каталог товаров** с красивой адаптивной сеткой

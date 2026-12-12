@@ -8,6 +8,7 @@ import { Navbar } from '@/components/Navbar';
 import { ProductImageGallery } from '@/components/ProductImageGallery';
 import { ProductInfo } from '@/components/ProductInfo';
 import { ProductMeta } from '@/components/ProductMeta';
+import { InquiryProductCta } from '@/components/inquiry-product-cta';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { translations } from '@/lib/translations';
 import { t, getLocalizedField } from '@/lib/i18nUtils';
@@ -118,6 +119,17 @@ export default function ProductPage() {
               productType={typeName || undefined}
               price={product.price}
               description={productDescription}
+            />
+
+            <InquiryProductCta
+              context={{
+                pagePath: `/product/${params.id}`,
+                productId: product.id,
+                productSlug: params.id as string,
+                productTitle,
+                productTitleEn: product.title,
+                productPrice: product.price,
+              }}
             />
 
             <ProductMeta

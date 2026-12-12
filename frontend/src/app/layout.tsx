@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { InquiryShell } from '@/components/inquiry-shell';
 import './globals.scss';
 
 // Text constants
@@ -27,7 +28,7 @@ export default function RootLayout({
     <html lang={SITE_LANG}>
       <body>
         <LanguageProvider>
-          {children}
+          <InquiryShell>{children}</InquiryShell>
         </LanguageProvider>
       </body>
     </html>
